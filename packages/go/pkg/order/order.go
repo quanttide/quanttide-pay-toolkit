@@ -1,4 +1,5 @@
-// Package order 提供支付订单号生成。
+// Package order 提供支付订单号生成与订单记录契约：
+// Generate/GenerateNow 为订单号生成，Order/ParseOrder/CanCreate 为一人一单的记录契约。
 package order
 
 import (

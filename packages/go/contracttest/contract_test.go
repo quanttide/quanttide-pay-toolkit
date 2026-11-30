@@ -13,6 +13,7 @@ import (
 
 	"github.com/quanttide/quanttide-pay-toolkit/packages/go/pkg/ledger"
 	"github.com/quanttide/quanttide-pay-toolkit/packages/go/pkg/money"
+	"github.com/quanttide/quanttide-pay-toolkit/packages/go/pkg/order"
 	"github.com/quanttide/quanttide-pay-toolkit/packages/go/pkg/status"
 )
 
@@ -108,6 +109,74 @@ func TestStatusContract(t *testing.T) {
 		}
 		if _, err := status.ParseWechatRefundStatus(code); err == nil {
 			t.Errorf("未知渠道码 %q 微信退款解析应报错（契约：不静默降级）", code)
+		}
+	}
+}
+
+// TestOrderContract 断言订单记录契约（fixtures/order.json）：
+// 合法记录可解析且字段符合期望；非法记录必须拒绝；一人一单按期望放行/拒绝。
+func TestOrderContract(t *testing.T) {
+	var fx struct {
+		RecordValid []struct {
+			Name   string `json:"name"`
+			JSON   string `json:"json"`
+			Expect struct {
+				Status      string `json:"status"`
+				AmountCents int64  `json:"amount_cents"`
+			} `json:"expect"`
+		} `json:"record_valid"`
+		RecordInvalid []struct {
+			JSON   string `json:"json"`
+			Reason string `json:"reason"`
+		} `json:"record_invalid"`
+		UniqueCases []struct {
+			Name     string   `json:"name"`
+			Expect   string   `json:"expect"`
+			Reason   string   `json:"reason"`
+			Existing []string `json:"existing"`
+			New      string   `json:"new"`
+		} `json:"unique_cases"`
+	}
+	if err := json.Unmarshal(fixture(t, "order.json"), &fx); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range fx.RecordValid {
+		o, err := order.ParseOrder([]byte(c.JSON))
+		if err != nil {
+			t.Errorf("契约应接受 %s（%s）: %v", c.Name, c.JSON, err)
+			continue
+		}
+		if string(o.Status) != c.Expect.Status {
+			t.Errorf("%s 状态 = %q, 契约期望 %q", c.Name, o.Status, c.Expect.Status)
+		}
+		if got := o.Amount.Amount(); got != c.Expect.AmountCents {
+			t.Errorf("%s 金额 = %d 分, 契约期望 %d", c.Name, got, c.Expect.AmountCents)
+		}
+	}
+	for _, c := range fx.RecordInvalid {
+		if _, err := order.ParseOrder([]byte(c.JSON)); err == nil {
+			t.Errorf("契约应拒绝 %s（%s）", c.Reason, c.JSON)
+		}
+	}
+	for _, c := range fx.UniqueCases {
+		existing := make([]order.Order, 0, len(c.Existing))
+		for _, e := range c.Existing {
+			o, err := order.ParseOrder([]byte(e))
+			if err != nil {
+				t.Fatalf("%s 存量单解析失败: %v", c.Name, err)
+			}
+			existing = append(existing, o)
+		}
+		newOrder, err := order.ParseOrder([]byte(c.New))
+		if err != nil {
+			t.Fatalf("%s 新单解析失败: %v", c.Name, err)
+		}
+		err = order.CanCreate(existing, newOrder)
+		if c.Expect == "reject" && err == nil {
+			t.Errorf("%s 应拒绝（%s）", c.Name, c.Reason)
+		}
+		if c.Expect == "allow" && err != nil {
+			t.Errorf("%s 应放行（%s）, 得到 %v", c.Name, c.Reason, err)
 		}
 	}
 }

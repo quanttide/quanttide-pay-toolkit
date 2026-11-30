@@ -1,0 +1,118 @@
+{
+  "record_valid": [
+    {
+      "name": "首单待付",
+      "json": "{\"order_id\":\"PAY202612010900001234567890\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\",\"proof\":\"金数据-8821\",\"invite\":\"none\"}",
+      "expect": {
+        "status": "created",
+        "amount_cents": 9900
+      }
+    },
+    {
+      "name": "已付并入群",
+      "json": "{\"order_id\":\"PAY202612010900001234567891\",\"cohort\":\"ai-programming-1\",\"name\":\"李四\",\"amount\":{\"amount\":99900,\"currency\":\"CNY\"},\"status\":\"settled\",\"payment_status\":\"succeeded\",\"proof\":\"金数据-8822\",\"invite\":\"sent\"}",
+      "expect": {
+        "status": "settled",
+        "amount_cents": 99900
+      }
+    },
+    {
+      "name": "退款后释放名额",
+      "json": "{\"order_id\":\"PAY202612010900001234567892\",\"cohort\":\"ai-programming-1\",\"name\":\"王五\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"settled\",\"payment_status\":\"refunded\",\"proof\":\"金数据-8823\",\"invite\":\"none\"}",
+      "expect": {
+        "status": "settled",
+        "amount_cents": 9900
+      }
+    }
+  ],
+  "record_invalid": [
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":99.99,\"currency\":\"CNY\"},\"status\":\"created\"}",
+      "reason": "小数金额静默截断应拒绝，金额必须是整数分"
+    },
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":\"100\",\"currency\":\"CNY\"},\"status\":\"created\"}",
+      "reason": "字符串金额应拒绝"
+    },
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900},\"status\":\"created\"}",
+      "reason": "非零金额必须携带币种"
+    },
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"paid\"}",
+      "reason": "未知订单状态必须报错，不用兜底"
+    },
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"refunded_ok\"}",
+      "reason": "未知支付状态必须报错，不用兜底"
+    },
+    {
+      "json": "{\"order_id\":\"\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\"}",
+      "reason": "订单号必填（幂等键）"
+    },
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\"}",
+      "reason": "班次必填，一人一单以班次为界"
+    },
+    {
+      "json": "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\"}",
+      "reason": "姓名必填"
+    }
+  ],
+  "unique_cases": [
+    {
+      "name": "同学同班已有待付单",
+      "expect": "reject",
+      "reason": "一人一单：同学同班已有未支付单",
+      "existing": [
+        "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+      ],
+      "new": "{\"order_id\":\"PAY2\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+    },
+    {
+      "name": "同学同班已有已付单",
+      "expect": "reject",
+      "reason": "一人一单：已付单占用名额",
+      "existing": [
+        "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"settled\",\"payment_status\":\"succeeded\"}"
+      ],
+      "new": "{\"order_id\":\"PAY2\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+    },
+    {
+      "name": "退款后可再下单",
+      "expect": "allow",
+      "reason": "退款释放名额",
+      "existing": [
+        "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"settled\",\"payment_status\":\"refunded\"}"
+      ],
+      "new": "{\"order_id\":\"PAY2\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+    },
+    {
+      "name": "支付失败后可再下单",
+      "expect": "allow",
+      "reason": "支付失败释放名额",
+      "existing": [
+        "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"failed\"}"
+      ],
+      "new": "{\"order_id\":\"PAY2\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+    },
+    {
+      "name": "不同学员互不影响",
+      "expect": "allow",
+      "reason": "一人一单按班次+姓名判定",
+      "existing": [
+        "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"settled\",\"payment_status\":\"succeeded\"}"
+      ],
+      "new": "{\"order_id\":\"PAY2\",\"cohort\":\"ai-programming-1\",\"name\":\"李四\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+    },
+    {
+      "name": "不同班次同名不影响",
+      "expect": "allow",
+      "reason": "名额以班次为界",
+      "existing": [
+        "{\"order_id\":\"PAY1\",\"cohort\":\"ai-programming-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"settled\",\"payment_status\":\"succeeded\"}"
+      ],
+      "new": "{\"order_id\":\"PAY2\",\"cohort\":\"ai-creative-1\",\"name\":\"张三\",\"amount\":{\"amount\":9900,\"currency\":\"CNY\"},\"status\":\"created\",\"payment_status\":\"created\"}"
+    }
+  ]
+}
