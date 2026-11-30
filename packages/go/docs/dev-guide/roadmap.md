@@ -20,11 +20,11 @@
 - billing fixtures：覆盖抵扣顺序、力度选择（满减门槛/折扣率）、代金券逐张、余额不足/非法金额拒绝，纳入契约测试骨架（G2 扩展）
 - `docs/dev-guide/billing.md` 决策记录：抵扣顺序与力度规则为系统级契约 v0.1（规则引擎后置），金额均为分（int64）
 
-## 搁置：G5（与 G3 收尾同批实施）
+## G5 订单模型（记录契约已落地，剩余收尾）
 
 | # | 优先级 | 任务 | 落点 | 状态 |
 |---|--------|------|------|------|
-| G5 | P1 | `pkg/order` 完整订单模型：`Order` 记录契约（无 gorm）＋ `SettleDetail` 结算明细契约（引用 `pkg/billing` 的 `Deduction`，形状同源）＋ 生命周期规则（可结算判定/状态迁移）；`OrderStatus` 已提前落入 `pkg/status`（D4：状态不散落业务域），账户号 `acc_` 并入 ID 规则待定 | `pkg/order` 扩展 + fixtures；`docs/dev-guide/order.md` 决策记录；provider `internal/order` 改引用（gorm 模型 = 契约 + 存储约束） | 搁置 |
+| G5 | P1 | `pkg/order` 完整订单模型：`Order` 记录契约（无 gorm）＋ `SettleDetail` 结算明细契约（引用 `pkg/billing` 的 `Deduction`，形状同源）＋ 生命周期规则（可结算判定/状态迁移）；`OrderStatus` 已提前落入 `pkg/status`（D4：状态不散落业务域），账户号 `acc_` 并入 ID 规则待定 | `pkg/order` 扩展 + fixtures；`docs/dev-guide/order.md` 决策记录；provider `internal/order` 改引用（gorm 模型 = 契约 + 存储约束） | **部分落地（2026-11-30）**：`Order` 记录契约（一人一单 `CanCreate`）+ `tests/fixtures/order.json` + `dev-guide/order.md`（D1/D2）已完成；剩余 `SettleDetail`、可结算判定/状态迁移与 provider 改引用 |
 
 ## 不做：G6（多语言对齐取消）
 
@@ -33,5 +33,5 @@
 ## 待定决策
 
 - **`SettleDetail` 与 `Deduction` 的归属**：`pkg/billing` 与 `pkg/ledger` 的归属已随 G3 落定——`Kind`/`Deduction` 与计算逻辑同包抽入 `pkg/billing`；`SettleDetail`（订单结算快照）与 `Deduction` 同源，G5 实施时确认是复用 `billing.Deduction` 还是独立形状
-- **订单状态机演进**：`OrderStatus`（created/settled）已落入 `pkg/status`，与 `PaymentStatus` 严格区分（结算生命周期 ≠ 支付生命周期，`created` 同名同值不合并）；v0.2.0 渠道接入后订单状态必然扩展（支付/退款状态回写），契约演进由 fixtures 驱动两端同步变更，不得各端自行加状态
+- **订单状态机演进**：`OrderStatus`（created/settled）已落入 `pkg/status`，与 `PaymentStatus` 严格区分（结算生命周期 ≠ 支付生命周期，`created` 同名同值不合并）；v0.2.0 渠道接入后订单状态必然扩展（支付/退款状态回写），契约演进由 fixtures 驱动两端同步变更，不得各端自行加状态——退款回写已按此落地（`payment_status` = refunded，见 `docs/dev-guide/order.md` D2）
 - **账户契约**：不预建 `pkg/account`——`Account` 实体是应用壳（存储/行锁/幂等登记），主干只有推导规则（G1）与 ID 规则（G5）；若多端出现真实账户概念消费者再提炼无 gorm 的账户契约

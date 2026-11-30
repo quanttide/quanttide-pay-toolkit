@@ -18,7 +18,7 @@
 | `ledger` | 账本交易类型（recharge/refund/consume/issue/redeem）+ 余额推导 | `Type` / `AffectsBalance` / `SignedAmount` / `Balance` / `IsValid`；`Transaction` 记录契约（无 gorm），JSON 形状有测试锁定 | ✅ 稳定，有 fixtures 契约 |
 | `status` | 状态契约（小写英文字符串，可直接存库） | `PaymentStatus`（7 值）/ `RefundStatus`（4 值）+ 微信/支付宝原始码解析（未知码报错不兜底）+ `IsValid*` 存库前校验；`CouponStatus`（issued/used/expired）、`OrderStatus`（created/settled） | ✅ 稳定，支付/退款有 fixtures 契约；coupon/order 为新增 |
 | `idempotency` | 幂等键构造：`{biz}:{bizNo}`，业务号空/含 `:` 拒绝（防键空间污染） | `Key` / `SettleRedeemKey` / 前缀常量 `Recharge`/`Refund`/`Issue`（含 `IssueCoupon`/`IssueVoucher`）/`Settle` | ✅ 稳定 |
-| `order` | 支付订单号生成：前缀 + `yyyyMMddHHmmss` + 10 位密码学安全随机数 | `Generate(prefix, now)` / `GenerateNow(prefix)` | ✅ 稳定（**仅此功能**，完整订单模型见 ROADMAP G5） |
+| `order` | 订单契约：支付订单号生成（前缀 + `yyyyMMddHHmmss` + 10 位密码学安全随机数）+ 一人一单记录契约 | `Generate(prefix, now)` / `GenerateNow(prefix)`；`Order` / `ParseOrder` / `Validate` / `CanCreate`（`SettleDetail` 与生命周期规则见 ROADMAP G5） | ✅ 稳定，记录契约有 fixtures（`tests/fixtures/order.json`） |
 | `billing` | 结算抵扣计算（纯函数，无存储依赖）：满减→折扣→代金券→余额 | `Calculate` / `Deduction` / `CouponInput` / `VoucherInput` / `Kind*` / `ErrInsufficientBalance` / `ErrInvalidAmount` | ✅ 主体完成，**待收尾**：无 fixtures、无 `dev-guide/billing.md`（见 §5） |
 | `httpapi` | HTTP JSON API 公共件 | `WriteJSON` / `WriteError` / `WriteServiceError`（`Mapper`）/ `ParsePagination`（limit 默认 20、上限 100） | ✅ 稳定（新增） |
 | `middleware` | HTTP 通用中间件 | `Logging`（方法/路径/状态码/耗时） | ✅ 稳定（新增） |
@@ -43,9 +43,9 @@
 
 ## 5. ROADMAP 进度摘要
 
-- **已完成**：G1（`ledger.Balance`）、G2（契约测试骨架）、G4（`pkg/idempotency`）、G3 主体（`pkg/billing.Calculate`，provider 已委托引用）、S1（coupon/order 状态入 `pkg/status`）、S2（httpapi/middleware）
+- **已完成**：G1（`ledger.Balance`）、G2（契约测试骨架）、G4（`pkg/idempotency`）、G3 主体（`pkg/billing.Calculate`，provider 已委托引用）、S1（coupon/order 状态入 `pkg/status`）、S2（httpapi/middleware）、G5 记录契约（`pkg/order` `Order`/`ParseOrder`/`CanCreate` + `tests/fixtures/order.json`，dev-guide/order.md D1/D2）
 - **G3 收尾（未做）**：billing fixtures + `docs/dev-guide/billing.md` 决策记录
-- **搁置**：G5（`pkg/order` 完整模型：`Order` 记录契约、`SettleDetail`（与 `billing.Deduction` 形状同源待确认）、生命周期规则）——`OrderStatus` 已提前落 `pkg/status`，范围收窄
+- **G5 剩余**：`SettleDetail` 契约、可结算判定/状态迁移、provider `internal/order` 改引用（gorm 模型 = 契约 + 存储约束）
 - **不做**：G6（多语言对齐暂缓，fixtures runner 结构留位）
 - **待定决策**：`SettleDetail` 与 `Deduction` 归属；订单状态机演进（由 fixtures 驱动两端同步变更，不得各端自行加状态）；不预建 `pkg/account`
 
@@ -54,7 +54,7 @@
 1. **推送**：本地 `main` 领先 `origin/main` 3 个提交（`c4d9753`、`c2b6910`、`b5b2eba`），需 review 后推送
 2. **子模块**：`apps/qtcloud-pay` 工作区有大量未提交改动（transport/model 改引用标准库 httpapi/money/status/idempotency/billing、删除本地 middleware/logging 与内部测试等），需在子模块仓库内提交并回主仓库更新指针
 3. **G3 收尾**：billing 补 fixtures（抵扣顺序/力度/余额不足/非法金额）+ `dev-guide/billing.md` 决策记录
-4. **`order` 包边界**：当前仅订单号生成；G5 实施前勿在 provider 侧堆积订单模型，避免与契约演进冲突
+4. **`order` 包边界**：订单记录契约已入标准库（`Order`/`ParseOrder`/`CanCreate`，fixtures 驱动）；`SettleDetail` 与生命周期规则（G5 剩余）实施前勿在 provider 侧堆积订单模型，避免与契约演进冲突
 5. **`middleware.Logging` 局限**：`statusRecorder` 仅记录 WriteHeader 显式写入的状态码，隐式 200（未调用 WriteHeader）记录为默认 200，行为正确但 `Flush`/`Hijack` 未透传——如接入 WebSocket/流式响应需先扩展
 6. **文档与代码不符**：ROADMAP G1 声称 `Transaction.Contract()` 契约视图已完成，但代码中不存在（实际为 `TestTransactionJSONShape`）——补实现或改文档二选一，并回查 ROADMAP 其余条目
 

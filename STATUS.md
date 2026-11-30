@@ -19,7 +19,7 @@
 | `packages/go/` | Go 实现：`pkg/`（money/ledger/status/idempotency/order/billing/httpapi/middleware）、`contracttest/`、`docs/`（user-guide + dev-guide）、`examples/`；含自身 `ROADMAP.md` 与 `STATUS.md` |
 | `packages/dart/`、`packages/rust/` | 计划中，未创建（多语言对齐暂缓） |
 | `tests/README.md` | 契约测试说明（fixtures 权威、runner 指引） |
-| `tests/fixtures/` | `money.json` / `status.json` / `ledger.json`（billing 待补） |
+| `tests/fixtures/` | `money.json` / `status.json` / `ledger.json` / `order.json`（billing 待补） |
 | `LICENSE` | Apache 2.0 |
 
 ## 3. 模块状态
@@ -27,10 +27,10 @@
 | 模块 | 实现 | fixtures | 测试 | 状态 |
 |------|------|----------|------|------|
 | 金额（money） | ✅ Go | ✅ | ✅ Go + 契约 | 稳定 |
-| 状态（status：支付/退款/优惠券/订单） | ✅ Go | ⚠️ 仅支付/退款 | ✅ Go + 契约 | 稳定；coupon/order 状态为新增，fixtures 未覆盖 |
+| 状态（status：支付/退款/优惠券/订单） | ✅ Go | ⚠️ `status.json` 支付/退款；订单状态取值由 `order.json` 覆盖 | ✅ Go + 契约 | 稳定；coupon 状态为新增，fixtures 未覆盖 |
 | 账本（ledger：类型/余额推导/交易记录） | ✅ Go | ✅ | ✅ Go + 契约 | 稳定 |
 | 幂等（idempotency） | ✅ Go | ❌（本地单测覆盖） | ✅ Go | 稳定 |
-| 订单号（order.Generate） | ✅ Go | ❌ | ✅ Go | 稳定；仅订单号生成，完整模型见 G5 |
+| 订单（order） | ✅ Go | ✅ `order.json` | ✅ Go + 契约 | 稳定；订单号生成 + 一人一单记录契约（`SettleDetail` 见 G5） |
 | 计费（billing.Calculate） | ✅ Go | ❌ **待补** | ✅ Go | 主体完成，**待收尾**（fixtures + dev-guide） |
 | HTTP 公共件（httpapi/middleware） | ✅ Go | — | ✅ Go | 稳定（新增） |
 | Dart/Rust 实现 | ❌ 未实现 | — | ❌ | 留位（多语言对齐暂缓，方向为 Dart/Rust） |
