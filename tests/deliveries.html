@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>量潮课堂 · 交付</title>
+<style>
+ body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f5f6f8;color:#1f2329}
+ header{background:#fff;border-bottom:1px solid #e5e6eb;padding:20px 28px}
+ h1{margin:0;font-size:20px} .sub{color:#646a73;font-size:13px;margin-top:6px}
+ main{padding:20px 28px}
+ table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ th,td{padding:12px 14px;text-align:left;font-size:14px;border-bottom:1px solid #f0f1f3}
+ th{background:#fafafa;color:#646a73;font-weight:500}
+ tr:last-child td{border-bottom:none}
+ .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#4e5969}
+ .badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px}
+ .wait{background:#fff7e8;color:#d25f00;border:1px solid #ffd591}
+ .paid{background:#e8ffea;color:#1a7f2b;border:1px solid #b7eb9a}
+ .back{background:#f2f3f5;color:#646a73;border:1px solid #e5e6eb}
+ .stats{display:flex;gap:24px;margin-bottom:16px}
+ .stat{background:#fff;padding:14px 20px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .stat b{display:block;font-size:22px;margin-top:4px}
+ footer{color:#8f959e;font-size:12px;margin-top:16px}
+ a{color:#165dff}
+</style></head><body>
+<header><h1>量潮课堂 · 交付</h1>
+<div class="sub">只读页 · 规则见 <code>data/intention/qtclass/delivery.md</code> · 交易 = 订单 + 交付，钱在 <a href="orders.html">订单页</a></div></header>
+<main>
+<div class="stats" id="stats"></div>
+<table><thead><tr><th>订单号</th><th>产品</th><th>交付物</th><th>状态</th><th>发送时间</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<footer id="src">数据源：tests/fixtures/order.json（按交付规则派生）</footer>
+</main>
+<script>
+const FALLBACK = [{"order_id": "PAY202612010900001234567891", "product_id": "bundle-ai-programming-vip", "items": ["大群", "小群"], "state": "已发", "when": "2026-12-01 09:05", "cls": "paid"}, {"order_id": "PAY202612010900001234567892", "product_id": "course-ai-programming", "items": ["大群"], "state": "撤销", "when": "—", "cls": "back"}, {"order_id": "PAY202612010900001234567893", "product_id": "service-vip-upgrade", "items": ["小群"], "state": "待发", "when": "—", "cls": "wait"}];
+function render(rows){
+  document.getElementById("rows").innerHTML=rows.map(d=>
+    `<tr><td class="mono">${d.order_id}</td><td class="mono">${d.product_id}</td>
+     <td>${d.items.join(" + ")}</td>
+     <td><span class="badge ${d.cls}">${d.state}</span></td>
+     <td class="mono">${d.when}</td></tr>`).join("");
+  const sent=rows.filter(d=>d.state==="已发").length;
+  const owe=rows.filter(d=>d.state==="待发").length;
+  document.getElementById("stats").innerHTML=
+    `<div class="stat">交付单<b>${rows.length}</b></div>
+     <div class="stat">已发<b>${sent}</b></div>
+     <div class="stat">欠账（待发）<b>${owe}</b></div>`;
+}
+render(FALLBACK);
+fetch("fixtures/order.json").then(r=>r.json()).then(fx=>{
+  const DELIVERY={"course-ai-programming":["大群"],"bundle-ai-programming-vip":["大群","小群"],"service-vip-upgrade":["小群"]};
+  const SENT={"PAY202612010900001234567891":"2026-12-01 09:05"};
+  const rows=fx.record_valid.map(c=>JSON.parse(c.json)).filter(o=>o.status==="settled").map(o=>{
+    const items=DELIVERY[o.product_id]||[];
+    let state,when,cls;
+    if(o.payment_status==="refunded"){state="撤销";when="—";cls="back"}
+    else if(SENT[o.order_id]){state="已发";when=SENT[o.order_id];cls="paid"}
+    else {state="待发";when="—";cls="wait"}
+    return {order_id:o.order_id,product_id:o.product_id,items,state,when,cls};
+  });
+  render(rows);
+  document.getElementById("src").textContent="数据源：实时读取 fixtures/order.json";
+}).catch(()=>{});
+</script></body></html>

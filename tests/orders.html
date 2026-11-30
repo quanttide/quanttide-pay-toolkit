@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>量潮支付 · 订单</title>
+<style>
+ body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f5f6f8;color:#1f2329}
+ header{background:#fff;border-bottom:1px solid #e5e6eb;padding:20px 28px}
+ h1{margin:0;font-size:20px} .sub{color:#646a73;font-size:13px;margin-top:6px}
+ main{padding:20px 28px}
+ table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ th,td{padding:12px 14px;text-align:left;font-size:14px;border-bottom:1px solid #f0f1f3}
+ th{background:#fafafa;color:#646a73;font-weight:500}
+ tr:last-child td{border-bottom:none}
+ .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#4e5969}
+ .badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px}
+ .wait{background:#fff7e8;color:#d25f00;border:1px solid #ffd591}
+ .paid{background:#e8ffea;color:#1a7f2b;border:1px solid #b7eb9a}
+ .back{background:#f2f3f5;color:#646a73;border:1px solid #e5e6eb}
+ .stats{display:flex;gap:24px;margin-bottom:16px}
+ .stat{background:#fff;padding:14px 20px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .stat b{display:block;font-size:22px;margin-top:4px}
+ footer{color:#8f959e;font-size:12px;margin-top:16px}
+</style></head><body>
+<header><h1>量潮支付 · 订单</h1>
+<div class="sub">只读页 · 订单契约 <code>tests/fixtures/order.json</code> 驱动 · 谁 / 买什么 / 多少钱 / 什么状态 / 哪个渠道</div></header>
+<main>
+<div class="stats" id="stats"></div>
+<table><thead><tr><th>订单号</th><th>账户</th><th>服务</th><th>金额</th><th>状态</th><th>渠道交易号</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<footer id="src">数据源：tests/fixtures/order.json（契约唯一权威）</footer>
+</main>
+<script>
+const FALLBACK = [{"order_id": "PAY202612010900001234567890", "account_id": "acc_3f2a91c0", "product_id": "course-ai-programming", "amount": {"amount": 9900, "currency": "CNY"}, "status": "created", "payment_status": "created", "channel": "wechat"}, {"order_id": "PAY202612010900001234567891", "account_id": "acc_3f2a91c0", "product_id": "bundle-ai-programming-vip", "amount": {"amount": 99900, "currency": "CNY"}, "status": "settled", "payment_status": "succeeded", "channel": "wechat", "channel_txn_id": "4200002026120100012345678901"}, {"order_id": "PAY202612010900001234567892", "account_id": "acc_3f2a91c0", "product_id": "course-ai-programming", "amount": {"amount": 9900, "currency": "CNY"}, "status": "settled", "payment_status": "refunded", "channel": "wechat", "channel_txn_id": "4200002026120100012345678902"}, {"order_id": "PAY202612010900001234567893", "account_id": "acc_3f2a91c0", "product_id": "service-vip-upgrade", "amount": {"amount": 90000, "currency": "CNY"}, "status": "settled", "payment_status": "succeeded", "channel": "wechat", "channel_txn_id": "4200002026120100012345678903"}];
+function label(o){
+  if(o.payment_status==="refunded") return ["已退款","back"];
+  if(o.status==="settled") return ["已付","paid"];
+  return ["待付","wait"];
+}
+function render(rows){
+  document.getElementById("rows").innerHTML=rows.map(o=>{const[l,c]=label(o);
+    return `<tr><td class="mono">${o.order_id}</td><td class="mono">${o.account_id}</td>
+    <td class="mono">${o.product_id}</td>
+    <td>¥${(o.amount.amount/100).toFixed(2)} ${o.amount.currency}</td>
+    <td><span class="badge ${c}">${l}</span></td>
+    <td class="mono">${o.channel?`${o.channel}${o.channel_txn_id?" · "+o.channel_txn_id:""}`:"—"}</td></tr>`}).join("");
+  const paid=rows.filter(o=>o.status==="settled"&&o.payment_status!=="refunded")
+                 .reduce((s,o)=>s+o.amount.amount,0);
+  const wait=rows.filter(o=>o.status==="created").reduce((s,o)=>s+o.amount.amount,0);
+  document.getElementById("stats").innerHTML=
+    `<div class="stat">订单<b>${rows.length}</b></div>
+     <div class="stat">已收<b>¥${(paid/100).toFixed(2)}</b></div>
+     <div class="stat">待付<b>¥${(wait/100).toFixed(2)}</b></div>`;
+}
+render(FALLBACK);
+fetch("fixtures/order.json").then(r=>r.json()).then(fx=>{
+  render(fx.record_valid.map(c=>JSON.parse(c.json)));
+  document.getElementById("src").textContent="数据源：实时读取 fixtures/order.json";
+}).catch(()=>{});
+</script></body></html>

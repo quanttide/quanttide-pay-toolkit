@@ -114,7 +114,7 @@ func TestStatusContract(t *testing.T) {
 }
 
 // TestOrderContract 断言订单记录契约（fixtures/order.json）：
-// 合法记录可解析且字段符合期望；非法记录必须拒绝；一人一单按期望放行/拒绝。
+// 合法记录可解析且字段符合期望；非法记录必须拒绝。
 func TestOrderContract(t *testing.T) {
 	var fx struct {
 		RecordValid []struct {
@@ -129,13 +129,6 @@ func TestOrderContract(t *testing.T) {
 			JSON   string `json:"json"`
 			Reason string `json:"reason"`
 		} `json:"record_invalid"`
-		UniqueCases []struct {
-			Name     string   `json:"name"`
-			Expect   string   `json:"expect"`
-			Reason   string   `json:"reason"`
-			Existing []string `json:"existing"`
-			New      string   `json:"new"`
-		} `json:"unique_cases"`
 	}
 	if err := json.Unmarshal(fixture(t, "order.json"), &fx); err != nil {
 		t.Fatal(err)
@@ -156,27 +149,6 @@ func TestOrderContract(t *testing.T) {
 	for _, c := range fx.RecordInvalid {
 		if _, err := order.ParseOrder([]byte(c.JSON)); err == nil {
 			t.Errorf("契约应拒绝 %s（%s）", c.Reason, c.JSON)
-		}
-	}
-	for _, c := range fx.UniqueCases {
-		existing := make([]order.Order, 0, len(c.Existing))
-		for _, e := range c.Existing {
-			o, err := order.ParseOrder([]byte(e))
-			if err != nil {
-				t.Fatalf("%s 存量单解析失败: %v", c.Name, err)
-			}
-			existing = append(existing, o)
-		}
-		newOrder, err := order.ParseOrder([]byte(c.New))
-		if err != nil {
-			t.Fatalf("%s 新单解析失败: %v", c.Name, err)
-		}
-		err = order.CanCreate(existing, newOrder)
-		if c.Expect == "reject" && err == nil {
-			t.Errorf("%s 应拒绝（%s）", c.Name, c.Reason)
-		}
-		if c.Expect == "allow" && err != nil {
-			t.Errorf("%s 应放行（%s）, 得到 %v", c.Name, c.Reason, err)
 		}
 	}
 }

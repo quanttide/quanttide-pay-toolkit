@@ -9,7 +9,7 @@
 | `fixtures/money.json` | 金额 JSON 边界（严格整数分、币种校验、非零必带币种） |
 | `fixtures/status.json` | 渠道码 → 统一状态映射（微信/支付宝/退款），未知码必须报错 |
 | `fixtures/ledger.json` | 交易类型余额语义（AffectsBalance/SignedAmount）与余额推导（Balance） |
-| `fixtures/order.json` | 订单记录契约（一人一单、整数分金额、状态取值、未知状态报错） |
+| `fixtures/order.json` | 订单记录契约（服务或组合、整数分金额、状态与渠道取值，未知值报错） |
 
 ## runner
 

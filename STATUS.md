@@ -30,7 +30,7 @@
 | 状态（status：支付/退款/优惠券/订单） | ✅ Go | ⚠️ `status.json` 支付/退款；订单状态取值由 `order.json` 覆盖 | ✅ Go + 契约 | 稳定；coupon 状态为新增，fixtures 未覆盖 |
 | 账本（ledger：类型/余额推导/交易记录） | ✅ Go | ✅ | ✅ Go + 契约 | 稳定 |
 | 幂等（idempotency） | ✅ Go | ❌（本地单测覆盖） | ✅ Go | 稳定 |
-| 订单（order） | ✅ Go | ✅ `order.json` | ✅ Go + 契约 | 稳定；订单号生成 + 一人一单记录契约（`SettleDetail` 见 G5） |
+| 订单（order） | ✅ Go | ✅ `order.json` | ✅ Go + 契约 | 稳定；订单号生成 + 订单记录契约（服务/组合、渠道交易号，`SettleDetail` 见 G5） |
 | 计费（billing.Calculate） | ✅ Go | ❌ **待补** | ✅ Go | 主体完成，**待收尾**（fixtures + dev-guide） |
 | HTTP 公共件（httpapi/middleware） | ✅ Go | — | ✅ Go | 稳定（新增） |
 | Dart/Rust 实现 | ❌ 未实现 | — | ❌ | 留位（多语言对齐暂缓，方向为 Dart/Rust） |

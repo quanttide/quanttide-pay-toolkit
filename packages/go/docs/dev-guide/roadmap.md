@@ -24,7 +24,7 @@
 
 | # | 优先级 | 任务 | 落点 | 状态 |
 |---|--------|------|------|------|
-| G5 | P1 | `pkg/order` 完整订单模型：`Order` 记录契约（无 gorm）＋ `SettleDetail` 结算明细契约（引用 `pkg/billing` 的 `Deduction`，形状同源）＋ 生命周期规则（可结算判定/状态迁移）；`OrderStatus` 已提前落入 `pkg/status`（D4：状态不散落业务域），账户号 `acc_` 并入 ID 规则待定 | `pkg/order` 扩展 + fixtures；`docs/dev-guide/order.md` 决策记录；provider `internal/order` 改引用（gorm 模型 = 契约 + 存储约束） | **部分落地（2026-11-30）**：`Order` 记录契约（一人一单 `CanCreate`）+ `tests/fixtures/order.json` + `dev-guide/order.md`（D1/D2）已完成；剩余 `SettleDetail`、可结算判定/状态迁移与 provider 改引用 |
+| G5 | P1 | `pkg/order` 完整订单模型：`Order` 记录契约（无 gorm）＋ `SettleDetail` 结算明细契约（引用 `pkg/billing` 的 `Deduction`，形状同源）＋ 生命周期规则（可结算判定/状态迁移）；`OrderStatus` 已提前落入 `pkg/status`（D4：状态不散落业务域），账户号 `acc_` 并入 ID 规则待定 | `pkg/order` 扩展 + fixtures；`docs/dev-guide/order.md` 决策记录；provider `internal/order` 改引用（gorm 模型 = 契约 + 存储约束） | **部分落地（2026-11-30）**：`Order` 记录契约（服务/组合、渠道交易号，`ParseOrder`/`Validate`）+ `tests/fixtures/order.json` + `dev-guide/order.md`（D1–D3）已完成；剩余 `SettleDetail`、可结算判定/状态迁移与 provider 改引用 |
 
 ## 不做：G6（多语言对齐取消）
 
