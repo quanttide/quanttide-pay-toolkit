@@ -4,7 +4,7 @@
 
 主干边界：会算钱、会定状态、会推导结果的纯逻辑（值对象/枚举/纯函数）进标准库；实体、存储（gorm）、事务编排、渠道适配留在应用壳（provider）。
 
-> 语言实现级进度以 [`packages/go/ROADMAP.md`](packages/go/ROADMAP.md) 为准；本文档描述标准库整体（多语言 + 契约测试）的路线。
+> 本文档描述标准库整体（多语言 + 契约测试）的路线；语言实现级进度见各语言包目录。
 
 ## 布局
 
@@ -21,7 +21,7 @@
 
 | 任务 | 落点 | 状态 |
 |------|------|------|
-| 主干抽取 Go 侧：ledger.Balance（G1）、契约测试骨架（G2）、idempotency（G4）、billing.Calculate 主体（G3）、状态契约扩展（S1）、httpapi/middleware（S2） | `packages/go/pkg/*` | ✅ 已完成，详见 [go ROADMAP](packages/go/ROADMAP.md) |
+| 主干抽取 Go 侧：ledger.Balance（G1）、契约测试骨架（G2）、idempotency（G4）、billing.Calculate 主体（G3）、状态契约扩展（S1）、httpapi/middleware（S2） | `packages/go/pkg/*` | ✅ 已完成（见 `packages/go/`） |
 | 契约测试骨架：fixtures 唯一权威 + Go runner | `tests/fixtures/` + `packages/go/contracttest` | ✅ 已完成（3 份 fixtures 全过） |
 
 ## 下一步
