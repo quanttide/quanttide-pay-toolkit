@@ -1,6 +1,6 @@
 # AGENTS（quanttide-pay-toolkit Go 基础库）
 
-面向在 Go 包内工作的编码 agent 的指令。**动手前先读「关键文件」一节**；契约相关改动严格遵守「harness 工作纪律」。路线与交接状态见标准库 [ROADMAP.md](../../docs/dev-guide/roadmap.md) 与 [STATUS.md](../../STATUS.md)。
+面向在 Go 包内工作的编码 agent 的指令。**动手前先读「关键文件」一节**；契约相关改动严格遵守「harness 工作纪律」。路线与交接状态见 [STATUS.md](../../STATUS.md) 与 provider plan（`GET /repos/quanttide-pay-toolkit/scopes/go/versions/v0.1.0/plan`）。
 
 ## 本包是什么
 
@@ -11,7 +11,7 @@
 | 文件 | 作用 | 何时必读 |
 |------|------|----------|
 | `README.md` | 布局表、使用示例、开发命令 | 每次工作前 |
-| `ROADMAP.md` | 任务状态（G1–G6：已完成/搁置/待定决策） | 每次规划前 |
+| provider plan（v0.1.0） | 任务状态（G1–G6：已完成/搁置/待定决策） | 每次规划前 |
 | `STATUS.md` | 交接状态、**待办优先事项**（billing fixtures、`Transaction.Contract()` 不符、middleware 局限、未推送） | 接手任务前 |
 | `CONTRIBUTING.md` | 包纪律、契约测试纪律、文档同步清单 | 修改代码前 |
 | `docs/dev-guide/*.md` | 设计决策记录（money D1–D5 / ledger D3 / status D4 / idempotency D1） | **新增/变更契约前必读** |
@@ -31,11 +31,11 @@ harness = `tests/fixtures/`（JSON 契约向量） + `contracttest`（Go runner�
 4. **金额整数分**：全链路 int64 分，禁止浮点；JSON 形状 `{"amount": 分, "currency": "CNY"}`，非零必带币种；勿用 go-money `NewFromFloat`
 5. **状态小写字符串**：直接存库、与渠道报文流转；`IsValid*` 存库前防御校验
 6. **主干边界**：纯逻辑（值对象/枚举/纯函数）进 `pkg/`；实体、gorm、事务编排、渠道适配留在 `apps/qtcloud-pay`；本包无存储依赖
-7. **新增契约四同步**：包文档注释（含 JSON 形状）、单元测试、fixtures+runner（若跨端）、`docs/dev-guide/` 决策记录；另同步 README 布局表、ROADMAP 状态、STATUS 待办
+7. **新增契约四同步**：包文档注释（含 JSON 形状）、单元测试、fixtures+runner（若跨端）、`docs/dev-guide/` 决策记录；另同步 README 布局表、provider plan 状态、STATUS 待办
 
 ## 已知状态（动手前核对 STATUS.md）
 
-- `Transaction.Contract()`：ROADMAP 声称已完成但代码不存在（补实现或改文档）
+- `Transaction.Contract()`：原 ROADMAP 声称已完成但代码不存在（补实现或改文档）
 - billing：主体完成，缺 fixtures 与 `dev-guide/billing.md`（G3 收尾）
 - `middleware.Logging`：未透传 `Flush`/`Hijack`
 - 本地 `main` 领先 `origin/main`，待推送

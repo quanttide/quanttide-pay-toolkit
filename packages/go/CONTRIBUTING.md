@@ -16,7 +16,7 @@ Go 基础库承载**领域主干**：会算钱、会定状态、会推导结果�
 harness = `tests/fixtures/`（JSON 契约向量，契约唯一权威）+ `contracttest/`（Go runner）：
 
 1. **fixtures 先行**：新增/变更契约，先改 `tests/fixtures/*.json` 与 runner 用例，再改实现；实现与 fixtures 不一致 = 失败
-2. 现有 fixtures：`money.json` / `status.json` / `ledger.json`；**billing 待补**（ROADMAP G3 收尾）
+2. 现有 fixtures：`money.json` / `status.json` / `ledger.json`；**billing 待补**（provider plan G3 收尾）
 3. 禁止各端自行新增状态/渠道码/字段含义——契约演进由 fixtures 驱动两端同步
 
 ## 文档同步（新增/变更契约时缺一不可）
@@ -28,7 +28,7 @@ harness = `tests/fixtures/`（JSON 契约向量，契约唯一权威）+ `contra
 | fixtures + runner | 若契约跨端（金额/状态/账本/计费） |
 | `docs/dev-guide/*.md` | 设计决策记录（新增契约前先读已有 D1–D5） |
 | `README.md` | 布局表同步 |
-| `ROADMAP.md` / `STATUS.md` | 任务状态与交接待办同步 |
+| provider plan / `STATUS.md` | 任务状态与交接待办同步 |
 
 ## 开发命令
 

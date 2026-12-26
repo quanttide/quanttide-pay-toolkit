@@ -16,7 +16,7 @@
 |------|------|
 | `README.md` | 标准库概览：Python 使用示例 + Go 库说明 ⚠️（见 §4 待办 1） |
 | `pyproject.toml` | Python 包配置留位（0.0.1，pytest testpaths=`tests`） |
-| `packages/go/` | Go 实现：`pkg/`（money/ledger/status/idempotency/order/billing/httpapi/middleware）、`contracttest/`、`docs/`（user-guide + dev-guide）、`examples/`；含自身 `ROADMAP.md` 与 `STATUS.md` |
+| `packages/go/` | Go 实现：`pkg/`（money/ledger/status/idempotency/order/billing/httpapi/middleware）、`contracttest/`、`docs/`（user-guide + dev-guide）、`examples/`；含自身 `STATUS.md` |
 | `packages/dart/`、`packages/rust/` | 计划中，未创建（多语言对齐暂缓） |
 | `tests/README.md` | 契约测试说明（fixtures 权威、runner 指引） |
 | `tests/fixtures/` | `money.json` / `status.json` / `ledger.json` / `order.json`（billing 待补） |
@@ -53,4 +53,4 @@
 - 金额一律整数分（int64），JSON 形状 `{"amount": 分, "currency": "CNY"}`，禁止浮点
 - 状态取值英文小写字符串，可直接存库；渠道原始码解析未知码必须报错，不用 UNKNOWN 兜底
 - 纯逻辑（值对象/枚举/纯函数）进标准库；实体、gorm 存储、事务编排、渠道适配留在应用壳
-- 新契约/新包须同步：包文档注释、测试、fixtures（若跨端）、dev-guide 决策记录、README 布局表、ROADMAP 状态
+- 新契约/新包须同步：包文档注释、测试、fixtures（若跨端）、dev-guide 决策记录、README 布局表、provider plan 状态
